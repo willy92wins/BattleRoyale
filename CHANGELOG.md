@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- Small matches start in a smaller zone: `min_zone_num` in `zone_settings.json` defaults to `3` (was `4`), so with the default tables a match of 10 players or fewer starts in the 750 m zone instead of the 1350 m one.
+- The round of the zone a match starts in waits the zone 1 timer (`static_timers[num_zones - 1]`, 120 s by default) whichever zone the player count picked. A match starting in zone 2 or 3 used to wait that zone's closing timer (270 or 250 s) with nothing closing.
+- With plane deployment, `first_zone_extra_seconds` scales with the zone the match starts in (its radius / the radius of zone 1): 180 s in zone 1, 81 s in the 1350 m zone, 45 s in the 750 m zone with the defaults.
+- The match length estimate counts from the zone the match starts in.
+- Longest match with the default settings and plane deployment: 10 players or fewer about 17.5 min (was 25.7), 11 to 30 about 21.9 min (was 25.7), 31 to 60 about 26.8 min (was 30.2), more than 60 unchanged at 32.2 min.
+
+### Notes
+- **Config migration in `zone_settings.json` (version 2):** a version 1 file with `min_zone_num: 4` (the old default) moves to `3` on server start; any other value stays. Mission overrides are not changed.
+
 ## 2.1.0 (2026-11-24)
 
 ### Added

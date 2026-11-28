@@ -223,6 +223,7 @@ class BattleRoyaleStartMatch: BattleRoyaleState
             if (startCount <= 0)
                 startCount = m_Players.Count();
             i_PlaneFirstZoneIndex = GetDynamicStartingZone(startCount);
+            i_FirstZoneExtra = GetFirstZoneExtraSeconds(i_PlaneFirstZoneIndex);
             BattleRoyaleZone firstZone = BattleRoyaleZone.GetZone(i_PlaneFirstZoneIndex);
             vector zoneCenter = "0 0 0";
             float zoneRadius = 0.0;

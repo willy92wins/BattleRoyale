@@ -1,7 +1,7 @@
 #ifdef SERVER
 class BattleRoyaleZoneData: BattleRoyaleDataBase
 {
-	int version = 1;  // Config version
+	int version = 2;  // Config version
 
     bool end_in_villages = true;  // The final zone will end in a village/city/town
     ref array<string> end_avoid_type = {"DeerStand", "FeedShack", "Marine"};  // Types to avoid in the final zone (Only if end_in_villages is true)
@@ -57,7 +57,7 @@ class BattleRoyaleZoneData: BattleRoyaleDataBase
 
 	// Dynamic zones
     bool use_dynamic_zones = true;  // Use dynamic zones based on player count
-    int min_zone_num = 4;  // Minimum number of zones to have
+    int min_zone_num = 3;  // Minimum number of zones to have: the match starts at the latest in zone num_zones - min_zone_num (3 with 7 zones: 10 players or fewer start in the 750 m zone)
 
     int shrink_type = 3;  // 1 = Exp, 2 = Lin, 3 = Static, 4 = Const
     // TODO: I think Exp, Lin and Const are not used anymore
@@ -69,9 +69,11 @@ class BattleRoyaleZoneData: BattleRoyaleDataBase
 
 	// Static
 	// Index 0 is the final zone and index num_zones - 1 the first one; each table needs num_zones entries (general_settings.json)
-	// Chernarus, 100 players: first zone of 3000 m radius, final zone of 50 m, a full match lasts about 25 minutes
+	// Chernarus, 100 players: first zone of 3000 m radius, final zone of 50 m, a full match lasts about 32 minutes with the plane
     ref array<float> static_sizes = { 50, 150, 350, 750, 1350, 2100, 3000 };  // zone radius in meters
-    ref array<int> static_timers = { 110, 135, 180, 225, 250, 270, 120 };  // zone duration in seconds, the zone locks at 80%; the first zone also waits (60 * round_duration_minutes) / 2 seconds before it starts
+    // zone duration in seconds, the zone locks at 80%; the first zone also waits (60 * round_duration_minutes) / 2 seconds before it starts.
+    // The last entry is the wait in the zone the match starts in: a match that starts in a later zone (dynamic zones) uses it too
+    ref array<int> static_timers = { 110, 135, 180, 225, 250, 270, 120 };
     ref array<int> min_players = { 10, 10, 10, 10, 10, 30, 60 };  // dynamic zones: the match starts in the first zone (last index first) whose value is below the player count, at the latest in zone num_zones - min_zone_num
 
     // Closing: the zone in force shrinks to the next one instead of jumping to it, and the final zone shrinks to nothing.
@@ -114,6 +116,24 @@ class BattleRoyaleZoneData: BattleRoyaleDataBase
 		{
 			if (!JsonFileLoader<BattleRoyaleZoneData>.LoadFile(GetMissionPath(), this, errorMessage))
 				ErrorEx(errorMessage);
+		}
+		// A mission file is applied onto the already-upgraded object and may carry an older version; its values are the
+		// admin's choice and stay as they are
+		if (version < 2)
+			version = 2;
+	}
+
+	override void Upgrade()
+	{
+		if (version == 1)
+		{
+			// Version 2: matches of 10 players or fewer start one zone later (750 m on Chernarus). Only the old default
+			// changes, a value the admin picked stays
+			if (min_zone_num == 4)
+				min_zone_num = 3;
+
+			version = 2;
+			Save();
 		}
 	}
 
