@@ -937,6 +937,26 @@ class BattleRoyaleState: Timeable
 		return 1;  // Default to 1 if dynamic zones are not enabled
 	}
 
+	//! first_zone_extra_seconds scaled to the zone the match starts in (its radius / the radius of zone 1): a match of few
+	//! players starts in a smaller zone and needs less time before its first closing. Zone 1 keeps the full value
+	static int GetFirstZoneExtraSeconds(int starting_zone)
+	{
+		BattleRoyaleConfig config = BattleRoyaleConfig.GetConfig();
+		BattleRoyaleGameData game_settings = config.GetGameData();
+		BattleRoyaleZoneData zone_settings = config.GetZoneData();
+		int extra = game_settings.first_zone_extra_seconds;
+		if (starting_zone <= 1 || !zone_settings.static_sizes)
+			return extra;
+
+		int first_index = game_settings.num_zones - 1;
+		int start_index = game_settings.num_zones - starting_zone;
+		if (start_index < 0 || first_index >= zone_settings.static_sizes.Count() || zone_settings.static_sizes[first_index] <= 0)
+			return extra;
+
+		float scaled = extra * zone_settings.static_sizes[start_index] / zone_settings.static_sizes[first_index];
+		return Math.Round(scaled);
+	}
+
 	void OnPlayerDisconnected(PlayerBase player)
 	{
 		if(ContainsPlayer( player ))

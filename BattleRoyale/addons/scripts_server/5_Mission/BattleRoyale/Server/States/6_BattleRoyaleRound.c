@@ -401,6 +401,11 @@ class BattleRoyaleRound: BattleRoyaleState
     override void Activate()
     {
         //we just activated this round (players not yet transfered from previous state)
+        // The round the match starts in has no closing (the players are already in its zone): it waits as long as zone 1,
+        // whichever zone the player count started in. The starting player count is only known now, not in Init
+        if (GetZone() && GetDynamicStartingZone(i_NumStartingPlayers) == zone_num)
+            i_RoundTimeInSeconds = GetZone().GetStartZoneTimer();
+
         int time_till_end = i_RoundTimeInSeconds * 1000;
         int time_till_lock = time_till_end * 0.80; // Time before lock, changed from 0.75 to 0.80
         int time_between_lock_and_end = time_till_end - time_till_lock;

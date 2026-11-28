@@ -156,6 +156,16 @@ class BattleRoyaleZone
         return 60 * i_RoundDurationMinutes;
     }
 
+    //! Wait in the zone the match starts in: the timer of zone 1 (static_timers[num_zones - 1]), also for a match that
+    //! starts in a later zone, whose own timer is meant for a closing
+    int GetStartZoneTimer()
+    {
+        if (i_ShrinkType == 3 && i_NumRounds >= 1 && i_NumRounds <= a_StaticTimers.Count())
+            return a_StaticTimers[i_NumRounds - 1];
+
+        return GetZoneTimer();
+    }
+
     int GetZoneMinPlayers()
     {
         return a_MinPlayers[i_NumRounds - GetZoneNumber()];

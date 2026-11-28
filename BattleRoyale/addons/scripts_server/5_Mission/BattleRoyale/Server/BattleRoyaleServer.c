@@ -1199,6 +1199,13 @@ class BattleRoyaleServer: BattleRoyaleBase
         BattleRoyaleState state = GetCurrentState();
         int phaseLeft = BattleRoyaleState.GetMatchPhaseSecondsLeft();
 
+        // Before the first round: the match starts in the zone the player count picks (dynamic zones). Its round waits
+        // the zone 1 timer and the rounds before it are skipped
+        bool beforeFirstRound = false;
+        int startZone = 1;
+        if (state)
+            startZone = state.GetDynamicStartingZone(BattleRoyaleState.i_NumStartingPlayers);
+
         BattleRoyaleRound round;
         BattleRoyaleLastRound lastRound;
         BattleRoyaleStartMatch startMatch;
@@ -1226,6 +1233,7 @@ class BattleRoyaleServer: BattleRoyaleBase
         else if (gameSettings.ParachuteDeploy != 0 && Class.CastTo(startMatch, state))
         {
             seconds += startMatch.GetEstimatedSecondsLeft();
+            beforeFirstRound = true;
         }
         else if (gameSettings.ParachuteDeploy != 0)
         {
@@ -1237,12 +1245,25 @@ class BattleRoyaleServer: BattleRoyaleBase
                 if (span > 0)
                     estFlightSec = span / gameSettings.plane_speed_mps;
             }
-            seconds += Math.Ceil(estFlightSec) + gameSettings.first_zone_reveal_delay_seconds + (roundSeconds / 2) + gameSettings.first_zone_extra_seconds;
+            seconds += Math.Ceil(estFlightSec) + gameSettings.first_zone_reveal_delay_seconds + (roundSeconds / 2) + BattleRoyaleState.GetFirstZoneExtraSeconds(startZone);
+            beforeFirstRound = true;
         }
         else
         {
             // Spawn selection, preparation or start: the first zone waits half a round before it starts
             seconds += gameSettings.spawn_selection_duration + gameSettings.spawn_selection_extra_time + 120 + roundSeconds / 2;
+            beforeFirstRound = true;
+        }
+
+        if (beforeFirstRound)
+        {
+            // The round of the starting zone, then the rounds after it
+            if (staticTimers)
+                seconds += zoneSettings.static_timers[numZones - 1];
+            else
+                seconds += roundSeconds;
+
+            laterRoundsCount = numZones - startZone;
         }
 
         for (int i = 0; i < laterRoundsCount; i++)
